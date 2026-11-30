@@ -127,7 +127,7 @@ def main() -> None:
             "parameter": {"type": "str", "required": True},
             "query": {"type": "str", "choices": ["value", "names"], "default": "value"},
             "running_config": {"type": "str", "no_log": True},
-            "value": {"type": "str"},
+            "value": {"type": "str", "no_log": True},
             "confirmation": {"type": "str"},
         },
         required_if=[
@@ -148,6 +148,7 @@ def main() -> None:
         module.fail_json(msg="TR-069 writes require query=value", changed=False)
     if state == "merged" and module.params["confirmation"] != "I_AUTHORISE_TR069_WRITE":
         module.fail_json(msg="TR-069 write requires exact confirmation", changed=False)
+    write_attempted = False
     try:
         if state == "merged":
             validate_write_value(module.params["value"])
@@ -190,6 +191,7 @@ def main() -> None:
             module.exit_json(changed=True, diff=diff, **{"merged": predicted})
             return
 
+        write_attempted = True
         set_responses = run_commands(module, [{"command": command}])
         if not isinstance(set_responses, list) or len(set_responses) != 1 or not isinstance(set_responses[0], str):
             raise ParseError("Expected exactly one TR-069 write response")
@@ -207,8 +209,17 @@ def main() -> None:
         diff = {"before": {"value": "<redacted>"}, "after": {"value": "<redacted>"}}
         module.exit_json(changed=True, diff=diff, **{"merged": verified})
     except DrayTekError as exc:
-        module.fail_json(msg=f"TR-069 read failed ({type(exc).__name__}); device output suppressed",
-                         changed=False)
+        if write_attempted:
+            module.fail_json(
+                msg=f"TR-069 write was attempted but could not be verified ({type(exc).__name__}); "
+                    "device output suppressed; state may have changed",
+                changed=True,
+                state_may_have_changed=True,
+            )
+        module.fail_json(
+            msg=f"TR-069 read failed ({type(exc).__name__}); device output suppressed",
+            changed=False,
+        )
 
 
 if __name__ == "__main__":

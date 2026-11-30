@@ -48,6 +48,8 @@ over the persistent `network_cli` session.
 - `running_config` arguments are `no_log` in all modules that accept them.
 - `drayos_tr069` refuses to run without task-level `no_log: true`, because
   TR-069 leaves can contain credentials.
+- Its desired write `value` argument is independently marked `no_log` so an
+  omitted task-level guard cannot expose that argument in invocation logging.
 - The cliconf plugin rejects private reads (TR-069, DHCP leases, NAT, LTE)
   while persistent command logging is enabled
   (`plugins/cliconf/drayos.py`).
