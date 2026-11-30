@@ -240,7 +240,7 @@ def test_write_check_mode_and_unchanged_paths(monkeypatch, invoke, check):
         ])
     assert calls == expected
     assert result["diff"]["before"] == {"value": "<redacted>"}
-    assert result["merged"]["value"] == "new-value"
+    assert result["merged"]["value"] == "VALUE_SPECIFIED_IN_NO_LOG_PARAMETER"
 
 
 def test_write_is_idempotent_and_never_sets_when_equal(monkeypatch, invoke):
@@ -319,6 +319,112 @@ def test_write_readback_mismatch_fails_without_success(monkeypatch, invoke):
     assert result["failed"] is True
     assert result["changed"] is True
     assert result["state_may_have_changed"] is True
+
+
+@pytest.mark.parametrize("failure", ["set-transport", "set-response", "readback-transport", "readback-parse"])
+def test_write_failures_after_set_report_possible_change(monkeypatch, invoke, failure):
+    calls = []
+    reads = 0
+
+    def execute(module, commands):
+        nonlocal reads
+        command = commands[0]["command"]
+        calls.append(command)
+        if command == "sys version":
+            return [PLATFORM]
+        if command == f"sys tr069 get {LEAF}":
+            reads += 1
+            if reads == 1:
+                return [WRITABLE_OLD]
+            if failure == "readback-transport":
+                raise CommandError("SECRET_DEVICE_OUTPUT")
+            return ["malformed readback"]
+        if command == f"sys tr069 set {LEAF} new-value":
+            if failure == "set-transport":
+                raise CommandError("SECRET_DEVICE_OUTPUT")
+            return [None] if failure == "set-response" else ["Set OK"]
+        pytest.fail(f"Unexpected command: {command}")
+
+    monkeypatch.setattr(drayos_tr069, "run_commands", execute)
+    result = invoke({
+        "state": "merged",
+        "parameter": LEAF,
+        "value": "new-value",
+        "confirmation": "I_AUTHORISE_TR069_WRITE",
+    })
+    set_command = f"sys tr069 set {LEAF} new-value"
+    assert set_command in calls
+    if failure in ("set-transport", "set-response"):
+        assert calls[-1] == set_command
+    else:
+        assert calls[-2] == set_command
+    assert result["failed"] is True
+    assert result["changed"] is True
+    assert result["state_may_have_changed"] is True
+    assert "SECRET_DEVICE_OUTPUT" not in result["msg"]
+
+
+def test_write_read_failure_before_set_reports_no_change(monkeypatch, invoke):
+    calls = []
+
+    def execute(module, commands):
+        command = commands[0]["command"]
+        calls.append(command)
+        if command == "sys version":
+            return [PLATFORM]
+        raise CommandError("SECRET_DEVICE_OUTPUT")
+
+    monkeypatch.setattr(drayos_tr069, "run_commands", execute)
+    result = invoke({
+        "state": "merged",
+        "parameter": LEAF,
+        "value": "new-value",
+        "confirmation": "I_AUTHORISE_TR069_WRITE",
+    })
+    assert calls == ["sys version", f"sys tr069 get {LEAF}"]
+    assert result["failed"] is True
+    assert result["changed"] is False
+    assert "state_may_have_changed" not in result
+    assert "SECRET_DEVICE_OUTPUT" not in result["msg"]
+
+
+def test_write_value_is_redacted_from_invocation_logging(monkeypatch, invoke):
+    secret = "SENTINEL_TEST_VALUE_7f3a"
+    invocation_logs = []
+    monkeypatch.setattr(
+        basic.AnsibleModule,
+        "log",
+        lambda _module, message, log_args=None: invocation_logs.append(message),
+    )
+
+    result = invoke({
+        "state": "merged",
+        "parameter": LEAF,
+        "value": secret,
+        "confirmation": "I_AUTHORISE_TR069_WRITE",
+        "_ansible_no_log": False,
+    })
+
+    assert result["failed"] is True
+    assert invocation_logs
+    assert all(secret not in message for message in invocation_logs)
+    assert any("value=NOT_LOGGING_PARAMETER" in message for message in invocation_logs)
+
+
+def test_write_value_is_redacted_from_injected_invocation(monkeypatch, invoke):
+    secret = "SENTINEL_TEST_VALUE_7f3a"
+    monkeypatch.setattr(drayos_tr069, "run_commands", lambda *args: ["unsupported platform"])
+    result = invoke({
+        "state": "merged",
+        "parameter": LEAF,
+        "value": secret,
+        "confirmation": "I_AUTHORISE_TR069_WRITE",
+        "_ansible_inject_invocation": True,
+    })
+
+    assert result["failed"] is True
+    assert secret not in json.dumps(result)
+    assert result["invocation"]["module_args"]["value"] == "VALUE_SPECIFIED_IN_NO_LOG_PARAMETER"
 
 
 @pytest.mark.parametrize("response", [None, [], ["a", "b"], [None], [VALUE + "\nSECRET"]])
