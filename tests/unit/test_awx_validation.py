@@ -12,6 +12,29 @@ import yaml
 REPO_ROOT = Path(__file__).parents[2]
 
 
+def test_fixture_layout_preserves_documentation_links(tmp_path):
+    playbook = yaml.safe_load(
+        (REPO_ROOT / "tests/awx/validate_vigor2927lac.yml").read_text()
+    )
+    block = next(task["block"] for task in playbook[0]["tasks"] if "block" in task)
+    copy_task = next(task for task in block if task["name"] == "Copy project into real collection layout")
+    layout = tmp_path / "ansible_collections/kpeacocke/draytek"
+    layout.mkdir(parents=True)
+    for item in copy_task["loop"]:
+        source = REPO_ROOT / item
+        destination = layout / item
+        if source.is_dir():
+            shutil.copytree(source, destination, ignore=shutil.ignore_patterns("__pycache__"))
+        else:
+            shutil.copy2(source, destination)
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", str(layout / "tests/unit/test_doc_links.py")],
+        cwd=layout,
+        text=True, capture_output=True, check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_portable_awx_layout_executes_hostname_payload(tmp_path):
     collections = tmp_path / "collections"
     shutil.copytree(

@@ -31,7 +31,10 @@
             - tests
             - docs
             - meta
+            - AGENTS.md
+            - CONTRIBUTING.md
             - README.md
+            - SECURITY.md
             - conftest.py
             - galaxy.yml
             - ansible.cfg
