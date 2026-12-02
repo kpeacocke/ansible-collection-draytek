@@ -26,7 +26,7 @@ untested until a matrix row is added.
 | Device | Firmware | SSH backend | Status | Evidence |
 | --- | --- | --- | --- | --- |
 | Vigor2927Lac | 4.5.2.2 | Paramiko | Live qualified (reads; writes within module guards) | [Device matrix](supported_devices.md) AWX job records |
-| Vigor2927Lac | 4.5.2.2 | libssh | **Untested live** — unit receive-loop coverage only; the one live launch failed before producing events | [Device matrix](supported_devices.md) |
+| Vigor2927Lac | 4.5.2.2 | libssh | **Not live qualified** — unit receive-loop coverage only; live attempts failed | [Issue #43](https://github.com/kpeacocke/ansible-collection-draytek/issues/43) |
 | Vigor2927Vac | 4.4.0 | n/a | Fixture regression only, from vendor documentation examples — **not live validated** | `tests/fixtures/drayos/vigor2927/4.4.0/` |
 | Any other model/firmware | — | — | **Unsupported/untested** | — |
 
@@ -34,6 +34,13 @@ Write qualification is narrower still: each write module's guard encodes the
 exact combination its evidence covers (see [ntp](ntp.md) and the DNS section
 of the [device matrix](supported_devices.md)). Reboot persistence has not
 been qualified for any write.
+
+For the AWX execution environment used in the failed libssh attempt, a
+localhost-only diagnostic confirmed that Ansible's Python interpreter cannot
+import `pylibsshext` (AWX jobs 2597 and 2598). That missing dependency is
+consistent with the reported libssh failure, but a successful live connection
+after installing it is still needed to establish causality and qualification.
+The separate intermittent AWX worker-stream errors also remain unresolved.
 
 ## Adding a combination
 
