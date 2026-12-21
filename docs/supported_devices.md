@@ -68,6 +68,15 @@ Read-only explicit-Paramiko help job 1953 and names-only TR-069 discovery
 job 1956 succeeded. Discovery proves only those reads, not a writable
 parameter mapping or a live libssh connection.
 
+AWX [job 2689](https://awx.ambitiouscake.com/jobs/playbook/2689/output)
+subsequently passed the read-only network-discovery playbook on
+Vigor2927Lac firmware 4.5.2.2 with explicit libssh transport and the previously
+verified host key, at project revision `1f20e9b33a5c4f64c87b4e1bf78afffb74add74e`.
+All 76 tasks passed with zero failures or unreachable hosts, and no router
+configuration write occurred. This qualifies only the read tasks in that
+network-discovery playbook on this exact device and firmware; it does not
+qualify NTP, TR-069, other module reads, writes or other combinations.
+
 ## Numbered LAN profiles
 
 Set `gather_lan_profiles: true` on `drayos_facts` to read the configured IPv4

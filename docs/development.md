@@ -8,6 +8,12 @@
   integration playbooks; live validation is a separate, authorised activity
   (see [testing](testing.md)).
 
+The dev container includes the Docker CLI, Compose and Buildx after a rebuild.
+It does not start a Docker daemon or mount a host socket. Configure access to a
+trusted Docker daemon separately for image builds and `ansible-test --docker`.
+Access to a Docker daemon can grant control over its host; do not connect to a
+shared daemon without appropriate authorisation.
+
 Set up from the repository root:
 
 ```sh

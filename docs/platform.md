@@ -11,12 +11,19 @@ this platform.
 ansible_connection: ansible.netcommon.network_cli
 ansible_network_os: kpeacocke.draytek.drayos
 ansible_user: automation
+ansible_network_cli_ssh_type: paramiko
 ```
 
 Supply the SSH password or key through a credential store (for example an
-AWX machine credential), and verify the device host key out of band. The
-validated live transport is Paramiko (`ansible_network_cli_ssh_type:
-paramiko`); live libssh operation has not been qualified.
+AWX machine credential), and verify the device host key out of band. Live
+Paramiko is qualified for the documented Vigor2927Lac scope, including writes
+within module guards. Keep it explicit: `network_cli`'s automatic backend
+selection can choose libssh when its binding is installed. Live libssh
+qualification covers only the read tasks in the
+[network-discovery playbook](../tests/awx/inspect_vigor2927lac_network.yml) on
+Vigor2927Lac firmware 4.5.2.2. It does not qualify NTP, TR-069, other module
+reads, writes or other combinations. See the
+[qualification matrix](qualification-matrix.md).
 
 ## Terminal behaviour
 
