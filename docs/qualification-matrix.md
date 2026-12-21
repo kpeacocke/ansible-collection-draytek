@@ -26,7 +26,7 @@ untested until a matrix row is added.
 | Device | Firmware | SSH backend | Status | Evidence |
 | --- | --- | --- | --- | --- |
 | Vigor2927Lac | 4.5.2.2 | Paramiko | Live qualified (reads; writes within module guards) | [Device matrix](supported_devices.md) AWX job records |
-| Vigor2927Lac | 4.5.2.2 | libssh | Live qualified for read-only operations; writes not qualified | [AWX job 2689](https://awx.ambitiouscake.com/jobs/playbook/2689/output), project revision `1f20e9b`; [Issue #43](https://github.com/kpeacocke/ansible-collection-draytek/issues/43) |
+| Vigor2927Lac | 4.5.2.2 | libssh | Live qualified only for the read tasks in the network-discovery playbook; other reads and writes not qualified | [AWX job 2689](https://awx.ambitiouscake.com/jobs/playbook/2689/output), [playbook](../tests/awx/inspect_vigor2927lac_network.yml), project revision `1f20e9b`; [Issue #43](https://github.com/kpeacocke/ansible-collection-draytek/issues/43) |
 | Vigor2927Vac | 4.4.0 | n/a | Fixture regression only, from vendor documentation examples — **not live validated** | `tests/fixtures/drayos/vigor2927/4.4.0/` |
 | Any other model/firmware | — | — | **Unsupported/untested** | — |
 
@@ -91,8 +91,9 @@ failures or unreachable hosts, and the final DNS readback assertion passed.
 The three `changed` events were two delegated execution-node preparation tasks
 and one explicit check-mode prediction; the DNS module skips its command-write
 path in check mode. No router configuration write occurred. This qualifies
-live libssh reads for this exact device and firmware only; libssh writes and
-other combinations remain unqualified. The separate intermittent
+only the read tasks in that network-discovery playbook for this exact device
+and firmware; NTP, TR-069, other module reads, writes and other combinations
+remain unqualified. The separate intermittent
 worker-stream errors observed in earlier jobs remain unresolved.
 
 ## Adding a combination

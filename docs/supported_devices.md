@@ -73,8 +73,9 @@ subsequently passed the read-only network-discovery playbook on
 Vigor2927Lac firmware 4.5.2.2 with explicit libssh transport and the previously
 verified host key, at project revision `1f20e9b33a5c4f64c87b4e1bf78afffb74add74e`.
 All 76 tasks passed with zero failures or unreachable hosts, and no router
-configuration write occurred. This qualifies read-only libssh for this exact
-device and firmware only; writes and other combinations remain unqualified.
+configuration write occurred. This qualifies only the read tasks in that
+network-discovery playbook on this exact device and firmware; it does not
+qualify NTP, TR-069, other module reads, writes or other combinations.
 
 ## Numbered LAN profiles
 

@@ -136,8 +136,9 @@ The hostname module is read-only. Earlier authorised write qualification
 failed and did not establish a correct management-hostname interface; see
 the [hostname evidence](hostname.md) before considering further device work.
 No independent HTTPS restoration rehearsal or live libssh write
-qualification is claimed. A verified-host-key, read-only libssh run on
-Vigor2927Lac firmware 4.5.2.2 passed AWX job 2689; see the
+qualification is claimed. AWX job 2689 passed the verified-host-key,
+read-only network-discovery playbook on Vigor2927Lac firmware 4.5.2.2. This
+does not qualify NTP, TR-069 or other module reads; see the
 [qualification matrix](qualification-matrix.md).
 
 ## NTP validation
