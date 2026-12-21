@@ -14,9 +14,11 @@ ansible_user: automation
 ```
 
 Supply the SSH password or key through a credential store (for example an
-AWX machine credential), and verify the device host key out of band. The
-validated live transport is Paramiko (`ansible_network_cli_ssh_type:
-paramiko`); live libssh operation has not been qualified.
+AWX machine credential), and verify the device host key out of band. Live
+Paramiko is qualified for the documented Vigor2927Lac scope. Live libssh is
+qualified only for read-only operations on Vigor2927Lac firmware 4.5.2.2
+(`ansible_network_cli_ssh_type: libssh`); libssh writes and other combinations
+remain unqualified. See the [qualification matrix](qualification-matrix.md).
 
 ## Terminal behaviour
 

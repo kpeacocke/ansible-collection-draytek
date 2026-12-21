@@ -43,7 +43,8 @@ are required and hardware-tested on the qualified combination.
   interface is independently qualified.
 - **TR-069 writes**, secondary NTP, time enablement, writes on enabled LANs,
   and reboot-persistence claims — no qualifying evidence.
-- **Live libssh support** — unit-level coverage only.
+- **Libssh writes and support outside read-only Vigor2927Lac 4.5.2.2
+  qualification** — no qualifying evidence.
 - **Configuration backup, LAN/route/VLAN/DHCP-pool/SNMP/account/NAT/
   firewall/VPN management** — Release B backlog.
 - **VigorSwitch, VigorAP, VigorACS, DrayOS 5** — separate future programmes;
